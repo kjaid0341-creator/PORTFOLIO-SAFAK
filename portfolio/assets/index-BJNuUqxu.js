@@ -13321,8 +13321,8 @@ var Li = o((e => {
             })]
         })
     },
-    Hi = e => Math.min(6, Math.max(3.5, e / 200)),
-    Ui = .07,
+    Hi = e => Math.min(4.2, Math.max(2.9, e / 250)),
+    Ui = .05,
     Wi = 1024,
     Gi = 640,
     Ki = 56,
@@ -13343,11 +13343,14 @@ uniform float uReveal;   // seconds since play
 uniform float uScatter;  // 0 = face, 1 = blown back into the air
 uniform vec2 uMouse;     // CSS px, far away when absent
 
+out vec2 vHome;
 out vec2 vCell;
 out float vBright;
 out float vLand;
 out float vAlpha;
 out float vPhase;
+out float vDust;
+out float vPtSize;
 
 float inOut(float t) { return t < 0.5 ? 4.0*t*t*t : 1.0 - pow(-2.0*t + 2.0, 3.0) / 2.0; }
 
@@ -13366,37 +13369,40 @@ void main() {
   vec2 home = uRect.xy + aHome * uRect.zw;
 
   // Reveal: fade in as a speck (staggered), then fly home.
-  float appear = smoothstep(0.0, 0.8, uReveal - delay*0.35);
+  float appear = smoothstep(0.0, 0.7, uReveal - delay*0.3);
   float fly    = dust ? 0.0 : clamp((uReveal - delay) / dur, 0.0, 1.0);
   float e      = inOut(fly);
 
-  // Scroll: tiles leave in a ragged order rather than all at once.
+  // Scroll: particles leave in a ragged order rather than all at once.
   float q = clamp(uScatter*1.7 - phase*0.7, 0.0, 1.0);
   q = q*q;
 
-  float k = e * (1.0 - q);              // 1 = sitting in the face
+  float k = e * (1.0 - q);              // 1 = sitting in the portrait
   vec2 pos = mix(air, home, k);
 
-  // A curved path reads as gathered, a straight one as tweened.
+  // Curved gather path
   vec2 d = home - air;
-  pos += vec2(-d.y, d.x) * 0.18 * sin(3.14159*k) * (phase - 0.5);
+  pos += vec2(-d.y, d.x) * 0.16 * sin(3.14159*k) * (phase - 0.5);
 
-  // The pointer parts the tiles it passes over.
+  // Pointer gently parts the particles it passes over
   vec2 m = pos - uMouse;
   float ml = length(m);
-  pos += (ml > 0.001 ? m/ml : vec2(0.0)) * smoothstep(110.0, 0.0, ml) * 16.0 * k;
+  pos += (ml > 0.001 ? m/ml : vec2(0.0)) * smoothstep(105.0, 0.0, ml) * 14.0 * k;
 
   float land  = smoothstep(0.55, 1.0, k);
-  float speck = mix(2.2, 0.9, depth);
-  float tile  = uCell * (0.25 + 0.7*bright);
-  float size  = mix(speck, tile, land);
+  float speck = mix(2.0, 0.85, depth);
+  float tile  = uCell * 1.85;
+  float size  = dust ? speck : mix(speck, tile, land);
 
-  float dustA = dust ? mix(0.55, 0.22, smoothstep(2.0, 4.0, uReveal)) : 1.0;
-  vAlpha  = appear * mix(0.25 + 0.55*(1.0 - depth), 1.0, land) * dustA;
+  float dustA = dust ? mix(0.5, 0.18, smoothstep(2.0, 4.0, uReveal)) : 1.0;
+  vAlpha  = appear * mix(0.28 + 0.5*(1.0 - depth), 1.0, land) * dustA;
+  vHome   = aHome;
   vBright = bright;
   vLand   = land;
   vCell   = aCell.xy;
   vPhase  = phase;
+  vDust   = dust ? 1.0 : 0.0;
+  vPtSize = size;
 
   vec2 clip = pos / uRes * 2.0 - 1.0;
   gl_Position  = vec4(clip.x, -clip.y, 0.0, 1.0);
@@ -13407,31 +13413,53 @@ void main() {
 precision highp float;
 
 uniform sampler2D uAtlas;
-uniform vec2 uWin;     // window size in atlas uv
+uniform vec2 uWin;     // unused legacy uniform
+uniform vec4 uRect;    // anchor x, y, w, h in canvas CSS px
 uniform float uTime;
 
+in vec2 vHome;
 in vec2 vCell;
 in float vBright;
 in float vLand;
 in float vAlpha;
 in float vPhase;
+in float vDust;
+in float vPtSize;
 out vec4 outColor;
 
 void main() {
-  vec3 c = texture(uAtlas, vCell + gl_PointCoord * uWin).rgb;
-  // Hue from the screenshot, value from the portrait: normalise the sample to
-  // full brightness (a dark UI grey becomes white, a dim blue a vivid one),
-  // keep some of its real detail, then let the face decide how bright it is.
-  float peak = max(max(c.r, c.g), max(c.b, 0.06));
-  vec3 hue = c / peak;
-  vec3 tile = mix(hue, min(c * 1.8, 1.0), 0.35);
-  tile = mix(tile, vec3(1.0), 0.15);
-  float twinkle = 0.9 + 0.1*sin(uTime*1.6 + vPhase*47.0);
-  tile *= (0.1 + 0.95*vBright) * twinkle;
+  vec2 offset = gl_PointCoord - 0.5;
+  float r = length(offset);
+  if (r > 0.5) discard;
 
-  vec3 speck = vec3(0.9, 0.92, 1.0);
-  vec3 rgb = mix(speck, tile, vLand);
-  outColor = vec4(rgb * vAlpha, vAlpha);
+  // Soft circular particle edge so landed dots blend seamlessly into a crisp portrait
+  float disc = vDust > 0.5
+    ? smoothstep(0.5, 0.1, r)
+    : mix(smoothstep(0.5, 0.08, r), smoothstep(0.5, 0.32, r), vLand);
+
+  vec2 uv = clamp(vHome + offset * (vPtSize / max(uRect.zw, vec2(1.0))), 0.0, 1.0);
+  vec4 src = texture(uAtlas, uv);
+
+  // Subtle photographic grading: crisp natural depth, gentle shadow lift on hair & blazer
+  float luma = dot(src.rgb, vec3(0.2126, 0.7152, 0.0722));
+  float lifted = clamp(pow(max(luma, 0.0001), 0.84) * 1.06 + 0.018, 0.0, 1.0);
+  float tone = mix(lifted, smoothstep(0.0, 1.0, lifted), 0.28);
+
+  // Cool silver-platinum monochrome blended with a subtle natural skin/hair tone
+  vec3 mono = vec3(tone) * vec3(0.965, 0.975, 1.0);
+  vec3 natural = clamp(pow(max(src.rgb, vec3(0.0001)), vec3(0.88)) * 1.05, 0.0, 1.0);
+  vec3 portrait = mix(mono, natural, 0.34);
+
+  // Soft bottom fade so blazer melts smoothly into the dark hero
+  float edgeAlpha = vDust > 0.5 ? 1.0 : src.a * (1.0 - smoothstep(0.54, 0.72, vHome.y));
+
+  // Tiny living shimmer while drifting; calm photographic clarity when landed
+  float twinkle = mix(0.82 + 0.18 * sin(uTime * 1.8 + vPhase * 47.0), 1.0, vLand);
+  vec3 speck = vec3(0.90, 0.92, 0.98) * twinkle;
+  vec3 rgb = mix(speck, portrait, vLand * (1.0 - vDust));
+
+  float a = vAlpha * disc * mix(1.0, edgeAlpha, vLand);
+  outColor = vec4(rgb * a, a);
 }
 `;
 
@@ -13506,11 +13534,11 @@ function $i(e, t, n) {
         x = Math.min(a, Math.ceil(a * n));
     for (let e = 0; e < x; e++)
         for (let t = 0; t < i; t++) {
-            let n = _[e * i + t];
-            if (n < .035 || n < .08 && Math.random() < .45) continue;
-            let r = Math.min(1, Math.max(0, (n - y) / (b - y))),
-                o = .2 * r + .8 * Qi(.1, .55, r);
-            g((t + .5) / i, (e + .5) / a, o, !1)
+            let m = e * i + t;
+            if (c[m * 4 + 3] / 255 < .18) continue;
+            let n = _[m],
+                r = Math.min(1, Math.max(0, (n - y) / Math.max(.001, b - y)));
+            g((t + .5) / i, (e + .5) / a, r, !1)
         }
     let S = l.length / 2;
     for (let e = 0; e < Math.round(S * Ui); e++) g(.5, .5, .3, !0);
@@ -13642,11 +13670,11 @@ function ea({
             M = new IntersectionObserver(([e]) => {
                 d = e.isIntersecting, j(d && f > 0)
             });
-        return M.observe(r), Promise.all([Yi(e), Promise.all(t.map(Yi))]).then(([e, t]) => {
+        return M.observe(r), Promise.all([Yi(e), Promise.all(t.map(Yi))]).then(([e]) => {
             if (l) return;
             _ = e;
             let n = a.createTexture();
-            a.activeTexture(a.TEXTURE0), a.bindTexture(a.TEXTURE_2D, n), a.texParameteri(a.TEXTURE_2D, a.TEXTURE_MIN_FILTER, a.LINEAR_MIPMAP_LINEAR), a.texParameteri(a.TEXTURE_2D, a.TEXTURE_MAG_FILTER, a.LINEAR), a.texImage2D(a.TEXTURE_2D, 0, a.RGBA, a.RGBA, a.UNSIGNED_BYTE, q(t)), a.generateMipmap(a.TEXTURE_2D), a.uniform1i(C.atlas, 0), E(), j(d && f > 0)
+            a.activeTexture(a.TEXTURE0), a.bindTexture(a.TEXTURE_2D, n), a.texParameteri(a.TEXTURE_2D, a.TEXTURE_WRAP_S, a.CLAMP_TO_EDGE), a.texParameteri(a.TEXTURE_2D, a.TEXTURE_WRAP_T, a.CLAMP_TO_EDGE), a.texParameteri(a.TEXTURE_2D, a.TEXTURE_MIN_FILTER, a.LINEAR_MIPMAP_LINEAR), a.texParameteri(a.TEXTURE_2D, a.TEXTURE_MAG_FILTER, a.LINEAR), a.texImage2D(a.TEXTURE_2D, 0, a.RGBA, a.RGBA, a.UNSIGNED_BYTE, e), a.generateMipmap(a.TEXTURE_2D), a.uniform1i(C.atlas, 0), E(), j(d && f > 0)
         }).catch(e => {
             console.error(e), c()
         }), b && (window.addEventListener(`pointermove`, O, {
@@ -13811,7 +13839,7 @@ var ta = `/portfolio/assets/hero_center-BLC76ir0.png?v=2`,
                 thumbs: oa,
                 anchorRef: h,
                 play: s,
-                label: `Portrait of Safak Ali made of tiles from his projects`,
+                label: `Interactive portrait of Safak Ali`,
                 className: `z-10`
             })]
         })
