@@ -15985,18 +15985,18 @@ var qc = [{
         })
     },
     $c = [{
-        name: `AI PDF Research Assistant`,
+        name: `ULTRON-MAC`,
         title: (0, K.jsxs)(K.Fragment, {
-            children: [`AI PDF `, (0, K.jsx)(`span`, {
+            children: [`ULTRON `, (0, K.jsx)(`span`, {
                 className: `font-light italic text-gray-300 lowercase font-serif`,
-                children: `research`
-            }), (0, K.jsx)(`br`, {}), `ASSISTANT · 2025`]
+                children: `mac`
+            }), (0, K.jsx)(`br`, {}), `VOICE AI · 2026`]
         }),
-        description: `An AI-powered document question-answering application built with Python, Generative AI, LangChain, RAG, and LLMs. Implements automated PDF text extraction, semantic chunking, and vector search pipelines with an intuitive chat interface for querying complex research documents in real time.`,
-        image: aa,
+        description: `A native macOS edition of OpenUltron built with Python, TypeScript, and Rust. Adds a no-Terminal menu-bar launcher (Ultron.app) supervising OmniRoute, the backend, and the Vite HUD, an offline "charge the Ultron" wake word via faster-whisper, login LaunchAgent auto-start, macOS app discovery and exact bundle-ID quitting, instant site-in-browser opening, and voice-driven GitHub repo creation via gh.`,
+        image: `/portfolio/assets/ultron-mac.png`,
         live: ``,
         liveLabel: ``,
-        repo: `https://github.com/kjaid0341-creator`
+        repo: `https://github.com/kjaid0341-creator/ULTRON-MAC`
     }, {
         name: `StayNest`,
         title: (0, K.jsxs)(K.Fragment, {
@@ -16011,18 +16011,18 @@ var qc = [{
         liveLabel: ``,
         repo: `https://github.com/kjaid0341-creator`
     }, {
-        name: `ULTRON-MAC`,
+        name: `AI PDF Research Assistant`,
         title: (0, K.jsxs)(K.Fragment, {
-            children: [`ULTRON `, (0, K.jsx)(`span`, {
+            children: [`AI PDF `, (0, K.jsx)(`span`, {
                 className: `font-light italic text-gray-300 lowercase font-serif`,
-                children: `mac`
-            }), (0, K.jsx)(`br`, {}), `VOICE AI · 2026`]
+                children: `research`
+            }), (0, K.jsx)(`br`, {}), `ASSISTANT · 2025`]
         }),
-        description: `A native macOS edition of OpenUltron built with Python, TypeScript, and Rust. Adds a no-Terminal menu-bar launcher (Ultron.app) supervising OmniRoute, the backend, and the Vite HUD, an offline "charge the Ultron" wake word via faster-whisper, login LaunchAgent auto-start, macOS app discovery and exact bundle-ID quitting, instant site-in-browser opening, and voice-driven GitHub repo creation via gh.`,
-        image: `/portfolio/assets/ultron-mac.png`,
+        description: `An AI-powered document question-answering application built with Python, Generative AI, LangChain, RAG, and LLMs. Implements automated PDF text extraction, semantic chunking, and vector search pipelines with an intuitive chat interface for querying complex research documents in real time.`,
+        image: aa,
         live: ``,
         liveLabel: ``,
-        repo: `https://github.com/kjaid0341-creator/ULTRON-MAC`
+        repo: `https://github.com/kjaid0341-creator`
     }, {
         name: `Developer Notes Platform & 3D Portfolio`,
         title: (0, K.jsxs)(K.Fragment, {
