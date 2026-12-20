@@ -16009,7 +16009,7 @@ var qc = [{
         image: ra,
         live: ``,
         liveLabel: ``,
-        repo: `https://github.com/kjaid0341-creator`
+        repo: `https://github.com/kjaid0341-creator/staynest`
     }, {
         name: `AI PDF Research Assistant`,
         title: (0, K.jsxs)(K.Fragment, {
@@ -16033,9 +16033,9 @@ var qc = [{
         }),
         description: `A web-based note-taking platform for organizing, structuring, and rapidly accessing digital notes, alongside an interactive 3D personal portfolio built with React.js, JavaScript, Three.js, and CSS3 and deployed on Vercel to showcase AI/ML and full-stack engineering projects.`,
         image: ia,
-        live: `https://portfolio-3d-4.vercel.app`,
+        live: `https://notes-d9az.vercel.app/`,
         liveLabel: `Live Demo`,
-        repo: `https://github.com/kjaid0341-creator`
+        repo: `https://github.com/kjaid0341-creator/NOTES`
     }],
     el = ({
         onCtaClick: e
