@@ -16011,18 +16011,18 @@ var qc = [{
         liveLabel: ``,
         repo: `https://github.com/kjaid0341-creator`
     }, {
-        name: `Mirai Web Beta`,
+        name: `ULTRON-MAC`,
         title: (0, K.jsxs)(K.Fragment, {
-            children: [`MIRAI `, (0, K.jsx)(`span`, {
+            children: [`ULTRON `, (0, K.jsx)(`span`, {
                 className: `font-light italic text-gray-300 lowercase font-serif`,
-                children: `web beta`
-            }), (0, K.jsx)(`br`, {}), `E-COMMERCE · 2024`]
+                children: `mac`
+            }), (0, K.jsx)(`br`, {}), `VOICE AI · 2026`]
         }),
-        description: `A modern product-based e-commerce web application specializing in beauty and fragrance products, built with React.js, JavaScript, REST APIs, and HTML/CSS. Integrates DummyJSON RESTful APIs to dynamically fetch, filter, and render product catalogs with smooth client-side state management and responsive layouts.`,
-        image: na,
+        description: `A native macOS edition of OpenUltron built with Python, TypeScript, and Rust. Adds a no-Terminal menu-bar launcher (Ultron.app) supervising OmniRoute, the backend, and the Vite HUD, an offline "charge the Ultron" wake word via faster-whisper, login LaunchAgent auto-start, macOS app discovery and exact bundle-ID quitting, instant site-in-browser opening, and voice-driven GitHub repo creation via gh.`,
+        image: `/portfolio/assets/ultron-mac.png`,
         live: ``,
         liveLabel: ``,
-        repo: `https://github.com/kjaid0341-creator`
+        repo: `https://github.com/kjaid0341-creator/ULTRON-MAC`
     }, {
         name: `Developer Notes Platform & 3D Portfolio`,
         title: (0, K.jsxs)(K.Fragment, {
